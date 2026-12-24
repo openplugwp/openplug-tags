@@ -1,0 +1,40 @@
+.openplug-tags-services {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+	gap: 12px;
+	margin: 16px 0 0;
+}
+
+.openplug-tags-services li {
+	display: flex;
+	margin: 0;
+}
+
+.openplug-tags-services a {
+	flex: 1;
+	padding: 16px 16px;
+	border: 1px solid #e2e4e7;
+	border-radius: 8px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.openplug-tags-services a:hover,
+.openplug-tags-services a:focus {
+	border-color: var(--wp-admin-theme-color, #3858e9);
+	box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #3858e9);
+}
+
+.openplug-tags-services strong,
+.openplug-tags-services span {
+	display: block;
+}
+
+.openplug-tags-services span {
+	margin-top: 4px;
+	color: #50575e;
+}
+
+.openplug-records form {
+	margin-top: 8px;
+}
