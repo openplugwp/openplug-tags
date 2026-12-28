@@ -39,10 +39,11 @@ Without git: **Code → Download ZIP**, unzip it, rename the folder to `openplug
 ## Your data
 
 - Three options: the settings, the tags, and what the last look at the site has found.
-- The server contacts nobody. The browser of your visitors contacts the services you add, after their yes.
+- For its work the server contacts nobody. The browser of your visitors contacts the services you add, after their yes.
 - What the services are told never has names, emails or phone numbers. Of an order: its number, total, tax, shipping and products.
 - In the browser of who buys, the numbers of the last orders counted, so that none counts twice.
 - Deleting the plugin removes the options.
+- The copy from openplugwp.com asks our site for the list of the new versions, when WordPress looks for its own. The list is the same for everybody: the question does not say which site asks, nor which plugins it has. `add_filter( 'openplug_updates', '__return_false' );` turns it off.
 
 ## What it leaves out
 

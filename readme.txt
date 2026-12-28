@@ -4,7 +4,7 @@ Tags: google analytics, tag manager, meta pixel, conversion tracking, consent
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,7 +37,7 @@ Paste the code or the ID a service gave you. OPTags recognizes it, waits for the
 
 == External services ==
 
-The plugin itself contacts no server. The services you add are contacted by the browser of your visitors, after their consent: which ones, and with which account, is your choice. Each receives what it reads in the browser, such as the address of the page and of the visitor, and what you chose to count: forms, contacts, and of an order its number, total and products. Never names, emails or phone numbers from us.
+For its work, the plugin itself contacts no server. The services you add are contacted by the browser of your visitors, after their consent: which ones, and with which account, is your choice. Each receives what it reads in the browser, such as the address of the page and of the visitor, and what you chose to count: forms, contacts, and of an order its number, total and products. Never names, emails or phone numbers from us.
 
 * Google Analytics, Tag Manager, Ads: [terms](https://policies.google.com/terms), [privacy](https://policies.google.com/privacy).
 * Meta Pixel: [terms](https://www.facebook.com/legal/terms/businesstools), [privacy](https://www.facebook.com/privacy/policy/).
@@ -75,6 +75,9 @@ You are signed in, and your visits are left out. Use a private window, or change
 Yes, in Settings, if the law where your visitors are does not ask for consent. In Europe, statistics and marketing need it.
 
 == Changelog ==
+
+= 1.2.0 =
+* From openplugwp.com: new versions show in Dashboard, Updates, and install with a click. Each one is signed, and one that is not ours is refused.
 
 = 1.1.0 =
 * Eleven more services: X, Snapchat, Reddit, Plausible, Fathom, Umami, HubSpot, Klaviyo, Tawk.to, Crisp and Tidio.

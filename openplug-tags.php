@@ -2,14 +2,14 @@
 /**
  * Plugin Name:       OPTags
  * Description:       Google Analytics, Tag Manager, Meta Pixel, chats and others, started only after the visitor's yes. Counts forms, calls and orders.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            OpenPlugWP
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       openplug-tags
- * Update URI:        false
+ * Update URI:        https://openplugwp.com/plugins/openplug-tags/
  *
  * @package OpenPlug\Tags
  */
@@ -18,7 +18,7 @@ namespace OpenPlug\Tags;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const TAGS    = 'openplug_tags_list'; // The tags, by key.
 const SEEN    = 'openplug_tags_seen'; // The last look at the site: time, banner, twice.
 
