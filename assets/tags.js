@@ -66,10 +66,12 @@
 	};
 
 	/* The services. "start" is called once; "tell" for each thing that happens. */
-	const load = ( tag, url ) => {
+	const load = ( tag, url, attributes = {}, ready = () => {} ) => {
 		const script = document.createElement( 'script' );
 		script.async = true;
 		script.dataset.openplugTag = tag.key;
+		Object.entries( attributes ).forEach( ( [ name, value ] ) => script.setAttribute( name, value ) );
+		script.addEventListener( 'load', ready );
 		script.addEventListener( 'error', () => {
 			failed.add( tag.key );
 			watcher();
@@ -77,6 +79,18 @@
 		script.src = url;
 		document.head.append( script );
 	};
+	// For the services that keep no list of their own: what happens before their script is there waits for it.
+	const later = {};
+	const wait = ( tag, act ) => ( later[ tag.key ] ? later[ tag.key ].push( act ) : act() );
+	const loadAndTell = ( tag, url, attributes ) => {
+		later[ tag.key ] = [];
+		load( tag, url, attributes, () => {
+			const acts = later[ tag.key ];
+			delete later[ tag.key ];
+			acts.forEach( ( act ) => act() );
+		} );
+	};
+	const plain = { form: 'Form sent', contact: 'Contact', cart: 'Add to cart', checkout: 'Checkout', purchase: 'Order' }; // For services where the name of an event is free.
 	const queue = ( name, method ) => {
 		if ( ! window[ name ] ) {
 			const wait = function () {
@@ -272,7 +286,121 @@
 				}
 			},
 		},
-		code: {
+		x: {
+			start( tag ) {
+				if ( ! window.twq ) {
+					const list = ( window.twq = function () {
+						list.exe ? list.exe( ...arguments ) : list.queue.push( arguments );
+					} );
+					Object.assign( list, { version: '1.1', queue: [] } );
+					load( tag, 'https://static.ads-twitter.com/uwt.js' );
+				}
+				window.twq( 'config', tag.values.id );
+			},
+			tell( tag, what, data ) {
+				if ( tag.values[ what ] ) {
+					window.twq( 'event', tag.values[ what ], { ...money( data ), ...( data.id ? { conversion_id: data.id } : {} ), ...( data.items ? { contents: data.items.map( ( item ) => ( { content_type: 'product', content_id: item.id, content_name: item.name, content_price: item.price, num_items: item.quantity } ) ) } : {} ) } );
+				}
+				return Boolean( tag.values[ what ] );
+			},
+		},
+		snapchat: {
+			start( tag ) {
+				if ( ! window.snaptr ) {
+					const list = ( window.snaptr = function () {
+						list.handleRequest ? list.handleRequest( ...arguments ) : list.queue.push( arguments );
+					} );
+					list.queue = [];
+					load( tag, 'https://sc-static.net/scevent.min.js' );
+				}
+				window.snaptr( 'init', tag.values.id );
+				window.snaptr( 'track', 'PAGE_VIEW' );
+			},
+			tell( tag, what, data ) {
+				const name = { form: 'SIGN_UP', contact: 'CUSTOM_EVENT_1', view: 'VIEW_CONTENT', cart: 'ADD_CART', checkout: 'START_CHECKOUT', purchase: 'PURCHASE' }[ what ];
+				const { value: price, currency } = money( data );
+				window.snaptr( 'track', name, { ...( currency ? { price, currency } : {} ), ...( data.id ? { transaction_id: data.id } : {} ), ...( data.items ? { item_ids: data.items.map( ( item ) => item.id ), number_items: count( data ) } : {} ) } );
+			},
+		},
+		reddit: {
+			start( tag ) {
+				if ( ! window.rdt ) {
+					const list = ( window.rdt = function () {
+						list.sendEvent ? list.sendEvent( ...arguments ) : list.callQueue.push( arguments );
+					} );
+					list.callQueue = [];
+					load( tag, 'https://www.redditstatic.com/ads/pixel.js' );
+				}
+				window.rdt( 'init', tag.values.id );
+				window.rdt( 'track', 'PageVisit' );
+			},
+			tell( tag, what, data ) {
+				const name = { form: 'Lead', view: 'ViewContent', cart: 'AddToCart', purchase: 'Purchase' }[ what ] || 'Custom';
+				const more = data.items ? { itemCount: count( data ), products: data.items.map( ( item ) => ( { id: item.id, name: item.name, category: item.category } ) ) } : {};
+				window.rdt( 'track', name, { ...money( data ), ...more, ...( name === 'Custom' ? { customEventName: plain[ what ] } : {} ), ...( data.id ? { transactionId: data.id, conversionId: `order-${ data.id }` } : {} ) } );
+			},
+		},
+		plausible: {
+			start( tag ) {
+				queue( 'plausible', 'q' );
+				window.plausible.init = window.plausible.init || ( ( options ) => ( window.plausible.o = options || {} ) );
+				window.plausible.init();
+				load( tag, `https://plausible.io/js/${ id( tag.values.id ) }.js` );
+			},
+			tell( tag, what, data ) {
+				if ( plain[ what ] ) {
+					window.plausible( plain[ what ], what === 'purchase' && data.currency ? { revenue: { amount: data.value, currency: data.currency } } : {} );
+				}
+				return Boolean( plain[ what ] );
+			},
+		},
+		fathom: {
+			start: ( tag ) => loadAndTell( tag, 'https://cdn.usefathom.com/script.js', { 'data-site': tag.values.id } ),
+			tell( tag, what, data ) {
+				if ( plain[ what ] ) {
+					wait( tag, () => window.fathom.trackEvent( plain[ what ], what === 'purchase' ? { _value: Math.round( data.value * 100 ) } : {} ) ); // In cents.
+				}
+				return Boolean( plain[ what ] );
+			},
+		},
+		umami: {
+			start: ( tag ) => loadAndTell( tag, 'https://cloud.umami.is/script.js', { 'data-website-id': tag.values.id } ),
+			tell( tag, what, data ) {
+				if ( plain[ what ] ) {
+					wait( tag, () => window.umami.track( plain[ what ], what === 'purchase' && data.currency ? { revenue: data.value, currency: data.currency } : {} ) );
+				}
+				return Boolean( plain[ what ] );
+			},
+		},
+		hubspot: {
+			start: ( tag ) => load( tag, `https://${ tag.values.id }.js`, { id: 'hs-script-loader' } ),
+			tell: () => false, // It looks at the forms by itself.
+		},
+		klaviyo: {
+			start: ( tag ) => load( tag, `https://static.klaviyo.com/onsite/js/${ id( tag.values.id ) }/klaviyo.js?company_id=${ id( tag.values.id ) }` ),
+			tell: () => false,
+		},
+		tawk: {
+			start( tag ) {
+				window.Tawk_API = window.Tawk_API || {};
+				window.Tawk_LoadStart = new Date();
+				load( tag, `https://embed.tawk.to/${ tag.values.id }`, { charset: 'UTF-8', crossorigin: '*' } );
+			},
+			tell: () => false,
+		},
+		crisp: {
+			start( tag ) {
+				window.$crisp = window.$crisp || [];
+				window.CRISP_WEBSITE_ID = tag.values.id;
+				load( tag, 'https://client.crisp.chat/l.js' );
+			},
+			tell: () => false,
+		},
+		tidio: {
+			start: ( tag ) => load( tag, `https://code.tidio.co/${ id( tag.values.id ) }.js` ),
+			tell: () => false,
+		},
+		code: { // Only those of before 1.1.
 			start( tag ) {
 				const pieces = document.createElement( 'template' );
 				pieces.innerHTML = tag.values.code;

@@ -1,16 +1,16 @@
 # OPTags
 
-**Analytics, pixels and your own codes, started only after the visitor's yes.**
+**Analytics, pixels and chats, started only after the visitor's yes.**
 
 Paste the code or the ID a service gave you. OPTags recognizes it, waits for the consent given in your cookie banner, and counts forms, calls and orders for all your services at once.
 
 Requires WordPress 6.4 and PHP 7.4, or newer. Tested up to WordPress 7.2. Part of OpenPlugWP: open source WordPress plugins, written from scratch.
 
-![The tags of a site](.github/screenshot.png)
+![The tags of a site, and the services to choose from](.github/screenshot.png)
 
 ## What it does
 
-- Google Analytics, Google Tag Manager, Google Ads, Meta Pixel, TikTok, LinkedIn, Pinterest, Microsoft Advertising, Clarity, Hotjar, Matomo, and any other code.
+- 22 services. Statistics: Google Analytics, Google Tag Manager, Matomo, Clarity, Hotjar, Plausible, Fathom, Umami. Ads: Google, Meta, TikTok, LinkedIn, Pinterest, Microsoft, X, Snapchat, Reddit. Chat and newsletters: Tawk.to, Crisp, Tidio, HubSpot, Klaviyo.
 - **Paste the whole code**: it finds the ID in it.
 - **Each tag starts after the right yes**, to statistics or to marketing. It listens to OPConsent, and to every banner that uses the WP Consent API or the consent mode of Google.
 - **Counts what matters**, and tells each service in its own words: forms sent, clicks on phone, WhatsApp and email, and in WooCommerce products seen, cart, checkout and orders. An order counts once.
@@ -49,7 +49,7 @@ Without git: **Code → Download ZIP**, unzip it, rename the folder to `openplug
 - It does not ask for consent: a cookie banner does.
 - A tag that has started can't be stopped on the same page: if a visitor changes idea, the banner must load the page again. OPConsent does.
 - It sends nothing from the server to the services (Conversions API and the like).
-- Codes that write in the page with `document.write` work only if they need no consent.
+- Only the services it knows: there is no box for a code of any kind. If yours is missing, ask for it on GitHub.
 - Forms are counted when they are sent without leaving the page. For a form that opens a page of thanks, a theme can call `openplugTags.tell( 'form' )`.
 
 ## For developers

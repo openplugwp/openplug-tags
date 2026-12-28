@@ -12,8 +12,8 @@ defined( 'ABSPATH' ) || exit;
 /**
  * The tags.
  *
- * @return array[] By key: type, name, on, purpose, values, place (head, body or footer, for a code), pages (all, only or
- *                 except) and paths.
+ * @return array[] By key: type, name, on, purpose, values, pages (all, only or except) and paths. A code of before 1.1
+ *                 has its place too: head, body or footer.
  */
 function tags() {
 	$tags = get_option( TAGS );
@@ -21,7 +21,7 @@ function tags() {
 }
 
 /**
- * Whether who is signed in may write a code by hand.
+ * Whether who is signed in may turn on a code of before 1.1, which can hold any script.
  *
  * @return bool
  */
@@ -41,23 +41,10 @@ function check_tag( array $tag ) {
 	if ( ! isset( $services[ $type ] ) ) {
 		return new \WP_Error( 'openplug_type', __( 'Choose one of the services. Nothing was saved.', 'openplug-tags' ), array( 'status' => 400 ) );
 	}
-	if ( 'code' === $type && ! may_code() ) {
-		return new \WP_Error( 'openplug_code', __( 'Your role may not write codes: it takes an administrator who may write HTML without limits. Nothing was saved.', 'openplug-tags' ), array( 'status' => 403 ) );
-	}
 	$service = $services[ $type ];
 	$values  = array();
 	foreach ( $service['fields'] as $name => $field ) {
 		$value = isset( $tag['values'][ $name ] ) && is_scalar( $tag['values'][ $name ] ) ? trim( (string) $tag['values'][ $name ] ) : '';
-		if ( 'code' === $name ) {
-			if ( '' === $value ) {
-				return new \WP_Error( 'openplug_empty', __( 'Paste the code. Nothing was saved.', 'openplug-tags' ), array( 'status' => 400 ) );
-			}
-			if ( strlen( $value ) > 100000 || preg_match( '/<\?(?:php|=)/i', $value ) ) {
-				return new \WP_Error( 'openplug_code', __( 'Here goes a code for the pages, in HTML: not PHP, and no longer than 100 KB. Nothing was saved.', 'openplug-tags' ), array( 'status' => 400 ) );
-			}
-			$values[ $name ] = $value;
-			continue;
-		}
 		if ( '' === $value && ! empty( $field['optional'] ) ) {
 			$values[ $name ] = '';
 			continue;
@@ -94,7 +81,6 @@ function check_tag( array $tag ) {
 		'on'      => ! isset( $tag['on'] ) || $tag['on'] ? 1 : 0,
 		'purpose' => isset( $tag['purpose'], purposes()[ $tag['purpose'] ] ) ? $tag['purpose'] : $service['purpose'],
 		'values'  => $values,
-		'place'   => 'code' === $type && isset( $tag['place'] ) && in_array( $tag['place'], array( 'body', 'footer' ), true ) ? $tag['place'] : 'head',
 		'pages'   => $pages,
 		'paths'   => $paths,
 	);
@@ -149,15 +135,15 @@ function save_tag( array $tag, $key = '' ) {
 	if ( '' !== $key && ! isset( $tags[ $key ] ) ) {
 		return no_tag();
 	}
-	if ( '' !== $key && 'code' === $tags[ $key ]['type'] && ! may_code() ) {
-		return new \WP_Error( 'openplug_code', __( 'Your role may not change codes. Nothing was saved.', 'openplug-tags' ), array( 'status' => 403 ) );
+	if ( '' !== $key && 'code' === $tags[ $key ]['type'] ) {
+		return new \WP_Error( 'openplug_code', __( 'A code of your own can only be turned off or deleted. Nothing was saved.', 'openplug-tags' ), array( 'status' => 400 ) );
 	}
 	$tag = check_tag( $tag );
 	if ( is_wp_error( $tag ) ) {
 		return $tag;
 	}
 	foreach ( $tags as $other => $one ) {
-		if ( (string) $other !== $key && 'code' !== $tag['type'] && $one['type'] === $tag['type'] && $one['values'] === $tag['values'] ) {
+		if ( (string) $other !== $key && $one['type'] === $tag['type'] && $one['values'] === $tag['values'] ) {
 			/* translators: %s: name of a tag. */
 			return new \WP_Error( 'openplug_twice', sprintf( __( 'This one is already here, as “%s”: twice, it would count every visit twice. Nothing was saved.', 'openplug-tags' ), $one['name'] ), array( 'status' => 409 ) );
 		}

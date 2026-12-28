@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       OPTags
- * Description:       Google Analytics, Tag Manager, Meta Pixel and your own codes, started only after the visitor's yes. Counts forms, calls and orders.
- * Version:           1.0.0
+ * Description:       Google Analytics, Tag Manager, Meta Pixel, chats and others, started only after the visitor's yes. Counts forms, calls and orders.
+ * Version:           1.1.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            OpenPlugWP
@@ -18,7 +18,7 @@ namespace OpenPlug\Tags;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const TAGS    = 'openplug_tags_list'; // The tags, by key.
 const SEEN    = 'openplug_tags_seen'; // The last look at the site: time, banner, twice.
 

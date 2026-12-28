@@ -54,20 +54,20 @@ function importable() {
 			}
 		}
 	}
-	// Codes pasted in a box for the head of the page: what we recognize becomes a tag, the rest stays a code.
+	// Codes pasted in a box for the head of the page: what we recognize becomes a tag, the rest stays there.
 	foreach ( array(
-		array( 'WPCode', 'insert-headers-and-footers/ihaf.php', 'ihaf_insert_header', 'head' ),
-		array( 'WPCode', 'insert-headers-and-footers/ihaf.php', 'ihaf_insert_body', 'body' ),
-		array( 'WPCode', 'insert-headers-and-footers/ihaf.php', 'ihaf_insert_footer', 'footer' ),
+		array( 'WPCode', 'insert-headers-and-footers/ihaf.php', 'ihaf_insert_header' ),
+		array( 'WPCode', 'insert-headers-and-footers/ihaf.php', 'ihaf_insert_body' ),
+		array( 'WPCode', 'insert-headers-and-footers/ihaf.php', 'ihaf_insert_footer' ),
 	) as $one ) {
-		list( $from, $file, $option, $place ) = $one;
-		$code                                 = $read( $option );
+		list( $from, $file, $option ) = $one;
+		$code                         = $read( $option );
 		if ( '' === $code ) {
 			continue;
 		}
 		$on = is_on( $file );
-		foreach ( read_box( wp_unslash( $code ), $place ) as $tag ) { // It keeps them with slashes.
-			$list[] = compact( 'from', 'file', 'on' ) + array( 'tag' => $tag + ( 'code' === $tag['type'] ? array( 'name' => $from ) : array() ) );
+		foreach ( read_box( wp_unslash( $code ) ) as $tag ) { // It keeps them with slashes.
+			$list[] = compact( 'from', 'file', 'on' ) + array( 'tag' => $tag );
 		}
 	}
 	$news = array();
@@ -94,83 +94,22 @@ function is_on( $file ) {
 }
 
 /**
- * The tags in a box where somebody has pasted codes, one under the other. Nothing is left behind: what we don't recognize
- * stays a code.
+ * The tags in a box where somebody has pasted codes, one under the other: those of the services we know.
  *
- * @param string $code  What is in the box.
- * @param string $place head, body or footer.
+ * @param string $code What is in the box.
  * @return array[] Tags.
  */
-function read_box( $code, $place ) {
+function read_box( $code ) {
 	$tags = array();
-	$rest = array( 'none' => '', 'marketing' => '' ); // By purpose.
 	foreach ( preg_split( '~(<!--.*?-->|<(script|noscript|style)\b.*?</\2\s*>)~is', $code, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY ) as $piece ) {
-		if ( '' === trim( $piece ) || 0 === strpos( $piece, '<!--' ) || preg_match( '~^(?:script|noscript|style)$~i', $piece ) ) {
+		if ( 0 === strpos( $piece, '<!--' ) ) {
 			continue;
 		}
-		$found = recognize( $piece );
-		foreach ( $found as $type => $values ) {
+		foreach ( recognize( $piece ) as $type => $values ) {
 			$tags[ $type . implode( ' ', $values ) ] = compact( 'type', 'values' );
 		}
-		if ( ! $found && ! is_of( $piece, wp_list_pluck( $tags, 'type' ) ) ) {
-			$rest[ is_mark( $piece ) ? 'none' : 'marketing' ] .= trim( $piece ) . "\n";
-		}
-	}
-	foreach ( may_code() ? array_filter( $rest ) : array() as $purpose => $code ) {
-		$tags[] = array(
-			'type'    => 'code',
-			'values'  => array( 'code' => trim( $code ) ),
-			'purpose' => $purpose,
-			'place'   => $place,
-		);
 	}
 	return array_values( $tags );
-}
-
-/**
- * Whether a piece of code is only a mark in the head, as those that verify the site, or a style: it must be there for
- * everybody. Not when it takes something from another server, as a font: that waits for a yes.
- *
- * @param string $piece Piece.
- * @return bool
- */
-function is_mark( $piece ) {
-	$rest = preg_replace( '~<meta\b[^>]*>~i', '', $piece );
-	$own  = preg_quote( (string) wp_parse_url( home_url(), PHP_URL_HOST ), '~' );
-	return ! preg_match( '~<(?!/?(?:link|style)\b)[a-z]~i', preg_replace( '~<style\b.*?</style\s*>~is', '', $rest ) )
-		&& ! preg_match( '~//(?!(?:' . $own . '|www\.w3\.org)(?![\w.-]))[\w\[]~i', $rest );
-}
-
-/**
- * Whether a piece of code only goes with a service we have already recognized: the second half of its code, or its picture for
- * who has no JavaScript.
- *
- * @param string   $piece Piece.
- * @param string[] $types Types of the services recognized so far.
- * @return bool
- */
-function is_of( $piece, array $types ) {
-	$hosts = array(
-		'ga4'       => 'googletagmanager.com/gtag/',
-		'ads'       => 'googletagmanager.com/gtag/',
-		'gtm'       => 'googletagmanager.com/ns.html',
-		'meta'      => 'facebook.com/tr',
-		'tiktok'    => 'analytics.tiktok.com',
-		'linkedin'  => 'licdn.com|ads.linkedin.com',
-		'pinterest' => 'ct.pinterest.com|s.pinimg.com/ct/',
-		'bing'      => 'bat.bing.com',
-		'clarity'   => 'clarity.ms',
-		'hotjar'    => 'static.hotjar.com',
-		'matomo'    => 'matomo.php|matomo.js',
-	);
-	foreach ( array_intersect_key( $hosts, array_flip( $types ) ) as $pieces ) {
-		foreach ( explode( '|', $pieces ) as $address ) {
-			if ( false !== strpos( $piece, $address ) ) {
-				return true;
-			}
-		}
-	}
-	return false;
 }
 
 /**

@@ -51,7 +51,7 @@ function tags_here() {
 		 * @param array  $tag   Tag: type, name, purpose, values.
 		 * @param string $key   Its key.
 		 */
-		if ( $tag['on'] && isset( services()[ $tag['type'] ] ) && apply_filters( 'openplug_tags_here', $right, $tag, $key ) ) {
+		if ( $tag['on'] && service_of( $tag ) && apply_filters( 'openplug_tags_here', $right, $tag, $key ) ) {
 			$here[ $key ] = $tag;
 		}
 	}
@@ -75,7 +75,7 @@ function print_tags() {
 			'service' => banner_name( $tag ),
 			'name'    => $tag['name'],
 			'purpose' => $tag['purpose'],
-			'place'   => $tag['place'],
+			'place'   => isset( $tag['place'] ) ? $tag['place'] : 'head',
 			'values'  => $tag['values'],
 		);
 	}
@@ -106,12 +106,12 @@ function print_tags() {
  * @return string
  */
 function banner_name( array $tag ) {
-	$service = services()[ $tag['type'] ];
+	$service = service_of( $tag );
 	return 'code' === $tag['type'] ? str_replace( ' + ', ' ', $tag['name'] ) : ( isset( $service['known'] ) ? $service['known'] : $service['name'] );
 }
 
 /**
- * Prints the codes that need no consent, as they were written.
+ * Prints the codes of before 1.1 that need no consent, as they were written.
  *
  * @param string $place head, body or footer.
  */

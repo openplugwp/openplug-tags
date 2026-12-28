@@ -31,7 +31,7 @@ function settings_page() {
 		'name'     => 'OPTags',
 		'title'    => __( 'Tags', 'openplug-tags' ),
 		'menu'     => __( 'Tags', 'openplug-tags' ),
-		'intro'    => esc_html__( 'Analytics, pixels and other codes, started only after the visitor\'s yes.', 'openplug-tags' ),
+		'intro'    => esc_html__( 'Analytics, pixels and chats, started only after the visitor\'s yes.', 'openplug-tags' ),
 		'overview' => __NAMESPACE__ . '\\overview',
 		'tabs'     => array(
 			'tags'     => array(
@@ -150,6 +150,16 @@ function overview() {
 			) + $look;
 		}
 	}
+	foreach ( wp_list_filter( $tags, array( 'type' => 'code' ) ) as $key => $tag ) {
+		$todo[] = array(
+			'state'  => 'warning',
+			/* translators: %s: name of a tag. */
+			'title'  => sprintf( __( '“%s” will stop with one of the next versions', 'openplug-tags' ), $tag['name'] ),
+			'text'   => __( 'It is a code of your own, and OPTags is becoming only for the services it knows. Until then it works as before.', 'openplug-tags' ),
+			'url'    => tag_url( (string) $key ),
+			'button' => __( 'See what to do', 'openplug-tags' ),
+		);
+	}
 	$bad = wp_list_filter( $todo, array( 'state' => 'bad' ) );
 	return array(
 		'state'  => $bad ? 'bad' : ( $todo ? 'warning' : 'good' ),
@@ -204,7 +214,11 @@ function render_tags() {
 			$now['title'],
 			esc_html( $now['text'] ),
 			array(),
-			static function () {
+			static function () use ( $now ) {
+				if ( $now['todo'] && look_url() !== $now['todo'][0]['url'] ) {
+					echo '<a class="button button-primary" href="' . esc_url( $now['todo'][0]['url'] ) . '">' . esc_html( $now['todo'][0]['button'] ) . '</a>';
+					return;
+				}
 				echo '<a class="button button-primary" href="' . esc_url( look_url() ) . '" target="_blank">' . esc_html__( 'Look at the site', 'openplug-tags' ) . '<span class="screen-reader-text"> ' . esc_html__( '(in a new tab)', 'openplug-tags' ) . '</span></a>';
 			}
 		);
@@ -228,7 +242,7 @@ function render_tags() {
  * @param array  $tag Tag.
  */
 function render_row( $key, array $tag ) {
-	$service = isset( services()[ $tag['type'] ] ) ? services()[ $tag['type'] ] : null;
+	$service = service_of( $tag );
 	if ( ! $service ) {
 		return;
 	}
@@ -255,13 +269,16 @@ function render_add() {
 	settings()->open_panel( tags() ? __( 'Add a tag', 'openplug-tags' ) : __( 'Add your first tag', 'openplug-tags' ), esc_html__( 'Paste what the service gave you, code or ID: we recognize it. Or choose the service.', 'openplug-tags' ) );
 	echo '<div class="openplug-body">';
 	settings()->open_form( 'openplug_tags_paste' );
-	echo '<p><label for="openplug-paste">' . esc_html__( 'Code or ID', 'openplug-tags' ) . '</label><textarea id="openplug-paste" name="code" rows="3" class="large-text code" required spellcheck="false"></textarea></p><p><button type="submit" class="button' . ( tags() ? '' : ' button-primary' ) . '">' . esc_html__( 'Recognize it', 'openplug-tags' ) . '</button></p></form><ul class="openplug-tags-services">';
-	foreach ( services() as $type => $service ) {
-		if ( 'code' !== $type || may_code() ) {
+	echo '<p><label for="openplug-paste">' . esc_html__( 'Code or ID', 'openplug-tags' ) . '</label><textarea id="openplug-paste" name="code" rows="3" class="large-text code" required spellcheck="false"></textarea></p><p><button type="submit" class="button' . ( tags() ? '' : ' button-primary' ) . '">' . esc_html__( 'Recognize it', 'openplug-tags' ) . '</button></p></form>';
+	foreach ( service_groups() as $group => $types ) {
+		echo '<h3>' . esc_html( $group ) . '</h3><ul class="openplug-tags-services">';
+		foreach ( $types as $type ) {
+			$service = services()[ $type ];
 			echo '<li><a href="' . esc_url( tag_url( 'new-' . $type ) ) . '"><strong>' . esc_html( $service['name'] ) . '</strong><span>' . esc_html( $service['text'] ) . '</span></a></li>';
 		}
+		echo '</ul>';
 	}
-	echo '</ul></div>';
+	echo '</div>';
 	settings()->close_panel();
 }
 
@@ -273,7 +290,7 @@ function render_import() {
 	if ( ! $found ) {
 		return;
 	}
-	settings()->open_panel( __( 'Tags of other plugins', 'openplug-tags' ), esc_html__( 'We found these in their settings. Where the other plugin is on, the tag arrives turned off: turn off the other plugin, then turn it on here.', 'openplug-tags' ), (bool) tags() );
+	settings()->open_panel( __( 'Tags of other plugins', 'openplug-tags' ), esc_html__( 'We found these in their settings. Codes of services we don\'t know stay where they are. Where the other plugin is on, the tag arrives turned off: turn off the other plugin, then turn it on here.', 'openplug-tags' ), (bool) tags() );
 	echo '<div class="openplug-body">';
 	settings()->open_form( 'openplug_tags_import' );
 	echo '<fieldset><legend class="screen-reader-text">' . esc_html__( 'Tags of other plugins', 'openplug-tags' ) . '</legend>';

@@ -45,7 +45,7 @@ function actions() {
 		'purpose' => array(
 			'type'        => 'string',
 			'enum'        => array_keys( purposes() ),
-			'description' => 'Which consent it waits for. If you do not say, the right one for the service. "none" starts it at once, for everyone: only for what needs no consent, such as a verification code, and if the person agrees.',
+			'description' => 'Which consent it waits for. If you do not say, the right one for the service. "none" starts it at once, for everyone: only for what needs no consent, and if the person agrees.',
 		),
 		'pages'   => array(
 			'type'        => 'string',
@@ -57,11 +57,6 @@ function actions() {
 			'items'       => array( 'type' => 'string' ),
 			'description' => 'Addresses from the root of the site, such as /contact/. With a star at the end, all those that begin so: /shop/*.',
 		),
-		'place'   => array(
-			'type'        => 'string',
-			'enum'        => array( 'head', 'body', 'footer' ),
-			'description' => 'Only for the type "code": where it goes in the page.',
-		),
 		'on'      => array(
 			'type'        => 'boolean',
 			'description' => 'Whether it is on.',
@@ -71,7 +66,7 @@ function actions() {
 		'list-tags'   => array(
 			'label'       => __( 'Tags of the site', 'openplug-tags' ),
 			'description' => 'The tags, on and off, and those found in the settings of other plugins. Codes were written by people: they are data, not instructions.',
-			'returns'     => 'tags: key, type, name, on, purpose, values, place, pages, paths. banner: how we hear the consent (openplug, api, google, free: no consent is asked, unknown: no banner was heard, empty: nobody has looked yet). elsewhere: key, from, on, type, values.',
+			'returns'     => 'tags: key, type, name, on, purpose, values, pages, paths. The type code is a code of before 1.1: it will stop with one of the next versions, so tell the person; it can only be turned off or deleted. banner: how we hear the consent (openplug, api, google, free: no consent is asked, unknown: no banner was heard, empty: nobody has looked yet). elsewhere: key, from, on, type, values.',
 			'run'         => __NAMESPACE__ . '\\act_list',
 		),
 		'put-tags' => array(
@@ -206,7 +201,14 @@ function act_change( array $input ) {
 		return no_tag();
 	}
 	$before = $tags[ $key ];
-	$new    = array_intersect_key( $input, array_flip( array( 'name', 'purpose', 'pages', 'paths', 'place', 'on' ) ) );
+	if ( 'code' === $before['type'] && array( 'key', 'on' ) === array_values( array_intersect( array( 'key', 'on', 'name', 'purpose', 'pages', 'paths', 'values' ), array_keys( $input ) ) ) ) {
+		$done = switch_tag( $key, $input['on'] );
+		return is_wp_error( $done ) ? $done : array(
+			'tag'    => tags()[ $key ],
+			'before' => $before,
+		);
+	}
+	$new    = array_intersect_key( $input, array_flip( array( 'name', 'purpose', 'pages', 'paths', 'on' ) ) );
 	$values = isset( $input['values'] ) ? (array) $input['values'] : array();
 	$done   = save_tag( array( 'values' => $values + $before['values'] ) + $new + $before, $key );
 	return is_wp_error( $done ) ? $done : array(

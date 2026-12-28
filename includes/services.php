@@ -198,19 +198,202 @@ function services() {
 				),
 			),
 		),
-		'code'      => array(
-			'name'    => __( 'Your own code', 'openplug-tags' ),
-			'text'    => __( 'Any other service that gives you a code to paste: chat, verification, surveys.', 'openplug-tags' ),
+		'x'         => array(
+			'name'    => 'X Pixel',
+			'known'   => 'X',
+			'text'    => __( 'For the ads on X.', 'openplug-tags' ),
 			'purpose' => 'marketing',
-			'where'   => '',
+			'where'   => __( 'In X Ads: Tools, Events manager. The ID of an event begins with “tw-”.', 'openplug-tags' ),
 			'fields'  => array(
-				'code' => array(
-					'label' => __( 'Code', 'openplug-tags' ),
+				'id'       => array(
+					'label'   => __( 'Pixel ID', 'openplug-tags' ),
+					'form'    => '/^[a-z0-9]{4,10}$/',
+					'paste'   => '/twq\(\s*["\'](?:config|init)["\']\s*,\s*["\']([a-z0-9]{4,10})["\']/',
+					'example' => 'o1abc',
+				),
+				'form'     => $label( __( 'ID of the event for a form sent', 'openplug-tags' ) ),
+				'contact'  => $label( __( 'ID of the event for a click on phone, WhatsApp or email', 'openplug-tags' ) ),
+				'purchase' => $label( __( 'ID of the event for an order', 'openplug-tags' ) ),
+			),
+		),
+		'snapchat'  => array(
+			'name'    => 'Snapchat Pixel',
+			'known'   => 'Snapchat',
+			'text'    => __( 'For the ads on Snapchat.', 'openplug-tags' ),
+			'purpose' => 'marketing',
+			'where'   => __( 'In Snapchat Ads Manager: Events manager, your pixel, Set up.', 'openplug-tags' ),
+			'fields'  => array(
+				'id' => array(
+					'label'   => __( 'Pixel ID', 'openplug-tags' ),
+					'form'    => '/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/',
+					'paste'   => '/snaptr\(\s*["\']init["\']\s*,\s*["\']([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})["\']/',
+					'example' => '12345678-90ab-cdef-1234-567890abcdef',
+				),
+			),
+		),
+		'reddit'    => array(
+			'name'    => 'Reddit Pixel',
+			'known'   => 'Reddit',
+			'text'    => __( 'For the ads on Reddit.', 'openplug-tags' ),
+			'purpose' => 'marketing',
+			'where'   => __( 'In Reddit Ads: Events manager, your pixel.', 'openplug-tags' ),
+			'fields'  => array(
+				'id' => array(
+					'label'   => __( 'Pixel ID', 'openplug-tags' ),
+					'form'    => '/^(?:a2|t2)_[a-z0-9]{4,20}$/',
+					'paste'   => '/rdt\(\s*["\']init["\']\s*,\s*["\']((?:a2|t2)_[a-z0-9]{4,20})["\']/',
+					'example' => 'a2_abc123def456',
+				),
+			),
+		),
+		'plausible' => array(
+			'name'    => 'Plausible',
+			'text'    => __( 'Simple statistics, without cookies.', 'openplug-tags' ),
+			'purpose' => 'statistics',
+			'where'   => __( 'In Plausible: Site settings, Site installation. It is in the address of the script.', 'openplug-tags' ),
+			'fields'  => array(
+				'id' => array(
+					'label'   => __( 'Name of the script', 'openplug-tags' ),
+					'form'    => '/^pa-[A-Za-z0-9_-]{8,40}$/',
+					'paste'   => '~plausible\.io/js/(pa-[A-Za-z0-9_-]{8,40})\.js~',
+					'example' => 'pa-AbCdEfGhIjKlMnOpQrStU',
+				),
+			),
+		),
+		'fathom'    => array(
+			'name'    => 'Fathom',
+			'text'    => __( 'Simple statistics, without cookies.', 'openplug-tags' ),
+			'purpose' => 'statistics',
+			'where'   => __( 'In Fathom: Settings, Sites, beside the name of your site.', 'openplug-tags' ),
+			'fields'  => array(
+				'id' => array(
+					'label'   => __( 'Site ID', 'openplug-tags' ),
+					'form'    => '/^[A-Z]{8}$/',
+					'paste'   => '/data-site=["\']([A-Z]{8})["\']/',
+					'example' => 'ABCDEFGH',
+				),
+			),
+		),
+		'umami'     => array(
+			'name'    => 'Umami',
+			'text'    => __( 'Simple statistics, without cookies. The version on their servers.', 'openplug-tags' ),
+			'purpose' => 'statistics',
+			'where'   => __( 'In Umami Cloud: Settings, Websites, Edit.', 'openplug-tags' ),
+			'fields'  => array(
+				'id' => array(
+					'label'   => __( 'Website ID', 'openplug-tags' ),
+					'form'    => '/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/',
+					'paste'   => '~(?=[^>]*cloud\.umami\.is/)[^>]*data-website-id=["\']([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})["\']~',
+					'example' => '12345678-90ab-cdef-1234-567890abcdef',
+				),
+			),
+		),
+		'hubspot'   => array(
+			'name'    => 'HubSpot',
+			'text'    => __( 'Visits, forms and chat, beside your contacts.', 'openplug-tags' ),
+			'purpose' => 'marketing',
+			'where'   => __( 'In HubSpot: Settings, Tracking code. It is in the code, before “.js”.', 'openplug-tags' ),
+			'fields'  => array(
+				'id' => array(
+					'label'   => __( 'Address of the script', 'openplug-tags' ),
+					'form'    => '~^js(?:-[a-z]{2}\d)?\.hs-scripts\.com/\d{2,12}$~',
+					'paste'   => '~//(js(?:-[a-z]{2}\d)?\.hs-scripts\.com/\d{2,12})\.js~',
+					'example' => 'js-eu1.hs-scripts.com/12345678',
+				),
+			),
+		),
+		'klaviyo'   => array(
+			'name'    => 'Klaviyo',
+			'text'    => __( 'Sign-up forms, and visits for your newsletters.', 'openplug-tags' ),
+			'purpose' => 'marketing',
+			'where'   => __( 'In Klaviyo: Settings, Account, API keys, Public API key.', 'openplug-tags' ),
+			'fields'  => array(
+				'id' => array(
+					'label'   => __( 'Public key', 'openplug-tags' ),
+					'form'    => '/^[A-Za-z0-9]{6}$/',
+					'paste'   => '~static\.klaviyo\.com/onsite/js/(?:([A-Za-z0-9]{6})/klaviyo\.js|klaviyo\.js\?company_id=([A-Za-z0-9]{6})\b)~',
+					'example' => 'AbC123',
+				),
+			),
+		),
+		'tawk'      => array(
+			'name'    => 'Tawk.to',
+			'text'    => __( 'A chat with your visitors.', 'openplug-tags' ),
+			'purpose' => 'preferences',
+			'where'   => __( 'In Tawk.to: Administration, Channels, Chat widget. It is in the code, after “embed.tawk.to”.', 'openplug-tags' ),
+			'fields'  => array(
+				'id' => array(
+					'label'   => __( 'The two IDs of the chat', 'openplug-tags' ),
+					'form'    => '~^[0-9a-f]{24}/[A-Za-z0-9]{4,20}$~',
+					'paste'   => '~embed\.tawk\.to/([0-9a-f]{24}/[A-Za-z0-9]{4,20})~',
+					'example' => '0123456789abcdef01234567/1abcdefgh',
+				),
+			),
+		),
+		'crisp'     => array(
+			'name'    => 'Crisp',
+			'text'    => __( 'A chat with your visitors.', 'openplug-tags' ),
+			'purpose' => 'preferences',
+			'where'   => __( 'In Crisp: Settings, Workspace settings, Setup instructions.', 'openplug-tags' ),
+			'fields'  => array(
+				'id' => array(
+					'label'   => __( 'Website ID', 'openplug-tags' ),
+					'form'    => '/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/',
+					'paste'   => '/CRISP_WEBSITE_ID\s*=\s*["\']([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})["\']/',
+					'example' => '12345678-90ab-cdef-1234-567890abcdef',
+				),
+			),
+		),
+		'tidio'     => array(
+			'name'    => 'Tidio',
+			'text'    => __( 'A chat with your visitors.', 'openplug-tags' ),
+			'purpose' => 'preferences',
+			'where'   => __( 'In Tidio: Settings, Installation. It is in the address of the script, before “.js”.', 'openplug-tags' ),
+			'fields'  => array(
+				'id' => array(
+					'label'   => __( 'Public key', 'openplug-tags' ),
+					'form'    => '/^[a-z0-9]{24,40}$/',
+					'paste'   => '~code\.tidio\.co/([a-z0-9]{24,40})\.js~',
+					'example' => 'abcdefgh12345678abcdefgh12345678',
 				),
 			),
 		),
 	);
 	return $services;
+}
+
+/**
+ * The service of a tag that is on the site.
+ *
+ * Until 1.0 anybody could also paste a code of their own. No more: but those already here go on until a next version, so
+ * that an update breaks no site.
+ *
+ * @param array $tag Tag.
+ * @return array|null As in services().
+ */
+function service_of( array $tag ) {
+	if ( 'code' === $tag['type'] ) {
+		return array(
+			'name'    => __( 'Your own code', 'openplug-tags' ),
+			'text'    => __( 'It still works, but it will stop with one of the next versions.', 'openplug-tags' ),
+			'purpose' => 'marketing',
+			'fields'  => array(),
+		);
+	}
+	return isset( services()[ $tag['type'] ] ) ? services()[ $tag['type'] ] : null;
+}
+
+/**
+ * The services in groups, to choose from.
+ *
+ * @return array[] By name of the group: types.
+ */
+function service_groups() {
+	return array(
+		__( 'Statistics', 'openplug-tags' )           => array( 'ga4', 'gtm', 'matomo', 'clarity', 'hotjar', 'plausible', 'fathom', 'umami' ),
+		__( 'Ads', 'openplug-tags' )                  => array( 'ads', 'meta', 'tiktok', 'linkedin', 'pinterest', 'bing', 'x', 'snapchat', 'reddit' ),
+		__( 'Chat and newsletters', 'openplug-tags' ) => array( 'tawk', 'crisp', 'tidio', 'hubspot', 'klaviyo' ),
+	);
 }
 
 /**
@@ -224,7 +407,7 @@ function purposes() {
 		'marketing'            => array( __( 'Marketing', 'openplug-tags' ), __( 'It starts after a yes to marketing.', 'openplug-tags' ) ),
 		'statistics marketing' => array( __( 'Statistics or marketing', 'openplug-tags' ), __( 'It starts after a yes to one of them. For a container with tags of both kinds: inside it, each must ask for its own consent.', 'openplug-tags' ) ),
 		'preferences'          => array( __( 'Preferences', 'openplug-tags' ), __( 'It starts after a yes to preferences.', 'openplug-tags' ) ),
-		'none'                 => array( __( 'It needs no consent', 'openplug-tags' ), __( 'It starts at once, for everyone. Right for a code that verifies the site, or that leaves nothing on the visitor\'s device.', 'openplug-tags' ) ),
+		'none'                 => array( __( 'It needs no consent', 'openplug-tags' ), __( 'It starts at once, for everyone. Right for a service that leaves nothing on the visitor\'s device.', 'openplug-tags' ) ),
 	);
 }
 

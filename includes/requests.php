@@ -15,7 +15,7 @@ foreach ( array( 'save', 'delete', 'switch', 'paste', 'import' ) as $openplug_ta
 unset( $openplug_tags_act );
 add_action( 'wp_ajax_openplug_tags_seen', __NAMESPACE__ . '\\ajax_seen' );
 
-// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- Every handler starts with verify(). What is sent goes through check_tag(), which takes only what it knows; a code stays as it is written, by who may write it.
+// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- Every handler starts with verify(). What is sent goes through check_tag(), which takes only what it knows.
 
 /**
  * A text that was sent.
@@ -49,7 +49,6 @@ function handle_save() {
 		'on'      => isset( $tags[ $key ] ) ? $tags[ $key ]['on'] : 1,
 		'purpose' => sent( 'purpose' ),
 		'values'  => isset( $_POST['values'] ) && is_array( $_POST['values'] ) ? wp_unslash( $_POST['values'] ) : array(),
-		'place'   => sent( 'place' ),
 		'pages'   => sent( 'pages' ),
 		'paths'   => preg_split( '/\R/', sent( 'paths' ) ),
 	);
@@ -135,16 +134,7 @@ function handle_paste() {
 	if ( false === strpos( $code, '<' ) ) {
 		settings()->finish( 'tags', __( 'We don\'t recognize this ID: many services use only numbers. Choose the service below.', 'openplug-tags' ), 'warning' );
 	}
-	if ( ! may_code() ) {
-		settings()->finish( 'tags', __( 'We don\'t know this service, and your role may not add codes of its own.', 'openplug-tags' ), 'error' );
-	}
-	remember(
-		array(
-			'type'   => 'code',
-			'values' => array( 'code' => $code ),
-		)
-	);
-	settings()->finish( 'tags', __( 'We don\'t know this service, so it is added as a code of yours. Say what it is for.', 'openplug-tags' ), 'info', array( 'tag' => 'new-code' ) );
+	settings()->finish( 'tags', __( 'We don\'t know this service yet, so nothing was added. You can ask for it on GitHub, at github.com/openplugwp/openplug-tags/issues.', 'openplug-tags' ), 'warning' );
 }
 
 /**
